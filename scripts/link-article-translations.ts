@@ -33,9 +33,9 @@ import { createClient } from "@sanity/client";
 // public reads — so a second run finds the first run's documents instead
 // of creating duplicates.
 //
-// Run from the repo root:
+// Run from the repo root (Git Bash):
 //   dry run:  npx tsx --env-file=.env.local scripts/link-article-translations.ts
-//   write:    $env:APPLY="1"; npx tsx --env-file=.env.local scripts/link-article-translations.ts; Remove-Item Env:APPLY
+//   write:    APPLY=1 npx tsx --env-file=.env.local scripts/link-article-translations.ts
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET;
