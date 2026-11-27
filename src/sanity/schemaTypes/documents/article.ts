@@ -6,6 +6,7 @@ import type {} from "@sanity/document-internationalization";
 import { defineField, defineType } from "sanity";
 import { SlugLockedAfterPublish } from "../../components/SlugLockedAfterPublish";
 import { articleAreaCheck, articleAreaOtherCheck } from "../lib/articleAreaValidator";
+import { articleSlugLanguageCheck } from "../lib/articleSlugLanguageValidator";
 import { languageField } from "../lib/languageField";
 
 // No author reference: there's exactly one author (the singleton), so the
@@ -35,7 +36,9 @@ export const article = defineType({
       // are paired through translation.metadata, not by slug (see the
       // article route's generateMetadata).
       options: { source: "title", maxLength: 96, documentInternationalization: { exclude: true } },
-      validation: (Rule) => Rule.required(),
+      // Required, and not already taken by an article in the other language
+      // (see articleSlugLanguageValidator.ts for why the second half exists).
+      validation: (Rule) => Rule.required().custom(articleSlugLanguageCheck),
       components: { input: SlugLockedAfterPublish },
     }),
     defineField({
