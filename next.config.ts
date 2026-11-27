@@ -7,6 +7,7 @@ import {
 } from "./src/sanity/buildTimeRedirects";
 import { getLocaleContentRedirects } from "./src/sanity/localeContentRedirects";
 import { getLocaleSlugRedirects } from "./src/sanity/localeSlugRedirects";
+import { renamedEnArticleRedirects } from "./src/sanity/renamedEnArticles";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -72,6 +73,9 @@ const nextConfig: NextConfig = {
     const crossLocaleArticleRedirects = await getCrossLocaleArticleRedirects();
 
     return [
+      // First on purpose: see renamedEnArticleRedirects() for why these
+      // must win over the generated cross-locale pass below.
+      ...renamedEnArticleRedirects(),
       ...wordPressArticleRedirects,
       ...localeSlugRedirects,
       ...localeContentRedirects,
