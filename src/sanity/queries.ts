@@ -656,21 +656,6 @@ export const articleBySlugQuery = defineQuery(`
   }
 `);
 
-// Language-switching pass — pairing by slug match, not translation.metadata:
-// articles have zero of those documents for any of the 468+5 that exist
-// today (confirmed live), and creating one per pair doesn't generalize —
-// every future article pair would need a human to remember a second
-// authoring step, where matching slugs already IS the article corpus's own
-// stated pairing convention (see contents/blog-en-cinque-articoli.md's own
-// "Slugs mirror the Italian ones exactly"). Existence-only projection — the
-// route just needs to know whether $slug exists in $otherLocale, not fetch
-// its content.
-export const articleCounterpartQuery = defineQuery(`
-  *[_type == "article" && language == $otherLocale && slug.current == $slug][0]{
-    "slug": slug.current
-  }
-`);
-
 // Paginated listing: $start/$end are a GROQ slice range (0-indexed,
 // end-exclusive), computed by the route from the page number + page size.
 export const articlesPageQuery = defineQuery(`

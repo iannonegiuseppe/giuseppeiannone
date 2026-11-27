@@ -10,7 +10,7 @@ import { ReadingArea } from "@/components/ReadingArea";
 import { RelatedArticlesGrid, type RelatedArticleDoc } from "@/components/RelatedArticlesGrid";
 import { sanityFetch } from "@/sanity/client";
 import { ArticleProgress } from "./ArticleProgress";
-import { getArticleBySlug, getArticleHasCounterpart, getArticleSlugs } from "@/sanity/articles";
+import { getArticleBySlug, getArticleSlugs } from "@/sanity/articles";
 import { getArticleTrail } from "@/sanity/breadcrumbs";
 import { Breadcrumbs } from "@/sanity/BreadcrumbsNav";
 import { CONTACT_PHOTO_URL as contactPhotoUrl, CONTACT_PHOTO_ALT as contactPhotoAlt } from "@/sanity/contactPhoto";
@@ -24,7 +24,7 @@ import {
 } from "@/sanity/jsonLd";
 import { JsonLdScript } from "@/sanity/JsonLdScript";
 import { getSiteUrl } from "@/sanity/metadata";
-import { aboutPath, articlePath, articlesPath } from "@/sanity/paths";
+import { aboutPath, articleLocalizedPaths, articlePath, articlesPath, type AlternateEntry } from "@/sanity/paths";
 import { chiSonoPortraitQuery, contactSectionQuery, relatedArticlesQuery } from "@/sanity/queries";
 import { buildMetadata, getSiteSettings, type SeoFields } from "@/sanity/seo";
 import styles from "./article.module.scss";
@@ -48,6 +48,7 @@ interface ArticleData {
   tags?: string[];
   body: unknown;
   seo?: SeoFields;
+  alternates?: AlternateEntry[];
 }
 
 interface ChiSonoPortrait {
@@ -123,20 +124,33 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const typedLocale = locale as "it" | "en";
   const otherLocale = typedLocale === "it" ? "en" : "it";
-  const [data, siteSettings, hasCounterpart] = await Promise.all([
+  const [data, siteSettings] = await Promise.all([
     getArticleBySlug(locale, slug) as Promise<ArticleData | null>,
     getSiteSettings(locale),
-    getArticleHasCounterpart(otherLocale, slug),
   ]);
 
-  // Language-switching pass — real cross-locale hreflang, wired the moment
-  // a same-slug counterpart exists in the other locale (checked live, not
-  // assumed from a translation.metadata document — see
-  // getArticleHasCounterpart's own comment). LocaleSwitcher.tsx already
-  // reads whichever alternate <link> this emits; no change needed there.
-  const localizedPaths = hasCounterpart
-    ? { [typedLocale]: articlePath(typedLocale, slug), [otherLocale]: articlePath(otherLocale, slug) }
-    : { [typedLocale]: articlePath(typedLocale, slug) };
+  // Language switching — the translation comes from the article's
+  // translation.metadata document (@sanity/document-internationalization:
+  // the same pairing Studio's "Translations" menu creates and sitemap.ts
+  // already reads), and its URL is built from THAT document's own slug.
+  // LocaleSwitcher.tsx reads whichever alternate <link> this emits.
+  //
+  // It used to be the other way round: "an article with the same slug in
+  // the other locale" counted as the translation, and its URL was this
+  // slug under the other prefix. That convention is what forced English
+  // translations onto Italian slugs (/en/blog/perche-sono-impulsivo) — an
+  // English slug cut the article off from its original — and it left this
+  // page and the sitemap disagreeing, since the sitemap read the metadata
+  // while this read slugs. Do not reintroduce a slug match here: a
+  // translation's slug is its own, and the link lives in the metadata.
+  //
+  // The current locale's own path is set from the route rather than taken
+  // from the metadata, so an article with no translation document (most of
+  // the Italian ones) still gets its self-referencing hreflang.
+  const localizedPaths = {
+    ...articleLocalizedPaths(data?.alternates),
+    [typedLocale]: articlePath(typedLocale, slug),
+  };
 
   // Fallback-target pass — for the 463 articles with no counterpart, send
   // the switcher to the other locale's /blog listing rather than its
