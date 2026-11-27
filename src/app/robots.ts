@@ -35,12 +35,24 @@ const DISALLOWED_PATHS = ["/studio$", "/studio/", "/api/"];
 // Crawlers blocked outright — one robots.txt group each, since user-agent
 // matching is per-token and each entry should read as its own decision.
 //
-// meta-externalagent: Meta's bulk sweeper. It was re-crawling the whole site
-// repeatedly, every page three times over, including the RSC payload variants
-// (?_rsc=) that Next serves as separate cache entries — a material share of
-// this month's ISR invocations and image transformations, for traffic that
-// sends back no visitors. It is a discovery/AI-training crawler with no
-// link-preview role, so blocking it costs nothing user-facing.
+// NOTHING IS BLOCKED RIGHT NOW. The list held one entry, meta-externalagent,
+// Meta's bulk sweeper, from the Vercel-usage pass until 27 Nov 2026, when the
+// owner asked for it back so the site can be picked up for Meta AI. Recorded
+// here rather than deleted, because the trade-off it was weighing is real and
+// will come back if usage does.
+//
+// WHAT IT COST WHEN IT WAS ALLOWED: it re-crawled the whole site repeatedly,
+// every page three times over, including the RSC payload variants (?_rsc=)
+// that Next serves as separate cache entries — a material share of that
+// month's ISR invocations and image transformations, for traffic that sends
+// back no visitors. If Vercel usage climbs again, this is the first thing to
+// look at, and re-adding the string to the array below is the whole fix.
+//
+// WHAT BLOCKING IT NEVER AFFECTED, so do not block it again expecting this:
+// visibility in ChatGPT, Perplexity, Claude or Google's AI Overviews. Those
+// come from the NAMED_BOTS group above, which has always been allowed the
+// whole site. meta-externalagent feeds Meta's own AI and training corpus and
+// nothing else.
 //
 // DELIBERATELY NOT BLOCKED, do not "complete the set" here:
 // meta-externalfetcher, FacebookBot, and facebookexternalhit are the agents
@@ -50,7 +62,7 @@ const DISALLOWED_PATHS = ["/studio$", "/studio/", "/api/"];
 // — so people paste these URLs into chats constantly. Blocking those agents
 // would strip the title and description out of every one of those shares and
 // leave a bare URL. That is worth more than the fetches it would save.
-const BLOCKED_BOTS = ["meta-externalagent"];
+const BLOCKED_BOTS: readonly string[] = [];
 
 export default function robots(): MetadataRoute.Robots {
   // PRE-LAUNCH STATE — currently active, verified live: isProductionDeployment()
