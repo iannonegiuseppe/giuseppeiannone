@@ -24,6 +24,7 @@ import {
   pillarPath as buildPillarPath,
   subtopicLocalizedPaths,
   subtopicPath,
+  withOwnPath,
 } from "@/sanity/paths";
 import { getPortableTextComponents } from "@/sanity/portableTextComponents";
 import { allSubtopicSlugsQuery, contactSectionQuery, subtopicPageQuery } from "@/sanity/queries";
@@ -139,7 +140,13 @@ export async function generateMetadata({
     seo: data?.seo,
     siteName: siteSettings?.title ?? "",
     siteSeo: siteSettings?.seo,
-    localizedPaths: subtopicLocalizedPaths(data?.alternates),
+    // withOwnPath: without it, a subtopic with no translation document got
+    // canonical "/" (see withOwnPath in paths.ts).
+    localizedPaths: withOwnPath(
+      subtopicLocalizedPaths(data?.alternates),
+      typedLocale,
+      subtopicPath(typedLocale, pillarSlug, subtopicSlug),
+    ),
     fallbackPath: parentPillarFallbackPath(data?.parentPillarAlternates, otherLocale),
   });
 }

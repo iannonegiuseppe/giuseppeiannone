@@ -236,6 +236,28 @@ export const NAV_ROUTE_KEYS: NavRouteKeyEntry[] = [
   { key: "psicoterapia-online", studioLabel: "Online (Italians abroad)", pathFn: onlineTherapyPath },
 ];
 
+// A page's localizedPaths must ALWAYS contain its own locale.
+//
+// The *LocalizedPaths helpers below build the map from translation.metadata
+// alternates, and a document with no translation document has no alternates
+// at all — so on their own they return {} for it. Two things then broke, both
+// silently: buildMetadata fell back to canonical "/" (the page told Google
+// it was a duplicate of the homepage), and sitemap.ts skipped the page
+// entirely. Found live in Nov 2026 on 33 of 42 subtopic pages, all 200 and
+// "index, follow", none of them indexable in practice. CLAUDE.md records the
+// same failure on chi-sono, fixed there for singletons only.
+//
+// ownPath is the path the caller already knows for certain (built from the
+// route's params or the document's own slug). The alternates' own entry
+// still wins when present, so a page whose metadata knows better keeps it.
+export function withOwnPath(
+  paths: Partial<Record<Locale, string>>,
+  locale: Locale,
+  ownPath: string,
+): Partial<Record<Locale, string>> {
+  return { ...paths, [locale]: paths[locale] ?? ownPath };
+}
+
 function isLocale(value: string): value is Locale {
   return value === "it" || value === "en";
 }

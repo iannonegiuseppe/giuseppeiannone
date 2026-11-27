@@ -23,7 +23,7 @@ import {
 import { JsonLdScript } from "@/sanity/JsonLdScript";
 import { getSiteUrl } from "@/sanity/metadata";
 import type { AlternateEntry } from "@/sanity/paths";
-import { pagePath, pillarLocalizedPaths, pillarPath } from "@/sanity/paths";
+import { pagePath, pillarLocalizedPaths, pillarPath, withOwnPath } from "@/sanity/paths";
 import { getPortableTextComponents } from "@/sanity/portableTextComponents";
 import {
   contactSectionQuery,
@@ -182,13 +182,24 @@ export async function generateMetadata({
     getSiteSettings(locale),
   ]);
 
+  const typedLocale = locale as "it" | "en";
   return await buildMetadata({
-    locale: locale as "it" | "en",
+    locale: typedLocale,
     title: resolved?.data.title ?? "",
     seo: resolved?.data.seo,
     siteName: siteSettings?.title ?? "",
     siteSeo: siteSettings?.seo,
-    localizedPaths: pillarLocalizedPaths(resolved?.data.alternates),
+    // withOwnPath: every pillar has a translation document today, but this
+    // route stayed one missing document away from canonical "/" (see
+    // withOwnPath in paths.ts) — and it also serves the universal page type,
+    // which has no guarantee of one at all.
+    localizedPaths: resolved
+      ? withOwnPath(
+          pillarLocalizedPaths(resolved.data.alternates),
+          typedLocale,
+          resolved.kind === "pillar" ? pillarPath(typedLocale, slug) : pagePath(typedLocale, slug),
+        )
+      : {},
   });
 }
 

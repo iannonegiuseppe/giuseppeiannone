@@ -210,7 +210,20 @@ export async function buildMetadata({
     ? urlFor(ogImageSource).width(1200).height(630).url()
     : undefined;
 
-  const currentPath = localizedPaths[locale] ?? "/";
+  const ownPath = localizedPaths[locale];
+  // A real page (it has a title) arriving without its own locale's path
+  // would get canonical "/" — telling Google it is a duplicate of the
+  // homepage. That happened silently to 33 subtopics until Nov 2026; callers
+  // now pass withOwnPath() (paths.ts). Logged rather than thrown so a missed
+  // caller degrades to the old behaviour instead of taking the page down,
+  // but it shows up in the Vercel logs instead of only in Search Console.
+  // An empty title is a 404 being rendered: nothing to report.
+  if (!ownPath && title) {
+    console.error(
+      `[seo] buildMetadata: "${title}" has no ${locale} path in localizedPaths; canonical falls back to "/". Pass withOwnPath() from paths.ts.`,
+    );
+  }
+  const currentPath = ownPath ?? "/";
   const canonical = `${siteUrl}${currentPath}`;
 
   const languages: Record<string, string> = {};

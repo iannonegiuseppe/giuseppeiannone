@@ -8,8 +8,11 @@ import {
   pageLocalizedPaths,
   pagePath,
   pillarLocalizedPaths,
+  pillarPath,
   SINGLETON_ROUTES,
   subtopicLocalizedPaths,
+  subtopicPath,
+  withOwnPath,
 } from "@/sanity/paths";
 import {
   sitemapArticlesQuery,
@@ -132,9 +135,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const doc of pillars) {
     if (!doc.slug || !isLocale(doc.language)) continue;
 
-    const localizedPaths = pillarLocalizedPaths(doc.alternates);
-    const path = localizedPaths[doc.language];
-    if (!path) continue;
+    // Own path from the document itself, never gated on having a
+    // translation pair — same rule as articles and pages below, and the
+    // reason is the same: gating it silently drops every unpaired page.
+    const localizedPaths = withOwnPath(
+      pillarLocalizedPaths(doc.alternates),
+      doc.language,
+      pillarPath(doc.language, doc.slug),
+    );
+    const path = localizedPaths[doc.language] ?? pillarPath(doc.language, doc.slug);
 
     entries.push({
       url: `${siteUrl}${path}`,
@@ -146,9 +155,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const doc of subtopics) {
     if (!doc.slug || !doc.parentSlug || !isLocale(doc.language)) continue;
 
-    const localizedPaths = subtopicLocalizedPaths(doc.alternates);
-    const path = localizedPaths[doc.language];
-    if (!path) continue;
+    // Own path from the document itself, as for pillars above. Gating it on
+    // a translation pair is what left 33 of 42 subtopics out of this
+    // sitemap (Nov 2026).
+    const localizedPaths = withOwnPath(
+      subtopicLocalizedPaths(doc.alternates),
+      doc.language,
+      subtopicPath(doc.language, doc.parentSlug, doc.slug),
+    );
+    const path =
+      localizedPaths[doc.language] ?? subtopicPath(doc.language, doc.parentSlug, doc.slug);
 
     entries.push({
       url: `${siteUrl}${path}`,
