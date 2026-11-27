@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { PortableText } from "next-sanity";
 import { setRequestLocale } from "next-intl/server";
 import type { Image as SanityImage } from "sanity";
@@ -10,7 +10,7 @@ import { ReadingArea } from "@/components/ReadingArea";
 import { RelatedArticlesGrid, type RelatedArticleDoc } from "@/components/RelatedArticlesGrid";
 import { sanityFetch } from "@/sanity/client";
 import { ArticleProgress } from "./ArticleProgress";
-import { getArticleBySlug, getArticleSlugs } from "@/sanity/articles";
+import { getArticleBySlug, getArticleExistsInLocale, getArticleSlugs } from "@/sanity/articles";
 import { getArticleTrail } from "@/sanity/breadcrumbs";
 import { Breadcrumbs } from "@/sanity/BreadcrumbsNav";
 import { CONTACT_PHOTO_URL as contactPhotoUrl, CONTACT_PHOTO_ALT as contactPhotoAlt } from "@/sanity/contactPhoto";
@@ -185,7 +185,26 @@ export default async function ArticlePage({
     getContactSectionCopy(locale),
     getRelatedArticles(locale, slug),
   ]);
-  if (!data) notFound();
+  // Cross-locale fallback — no article with this slug in this locale, but
+  // there is one in the other: send the visitor there instead of a 404.
+  // Covers /en/blog/{an Italian slug}, which Google keeps re-requesting from
+  // the period when translations shared their original's slug (about 80 such
+  // 404s in Search Console, Nov 2026), and the reverse /blog/{an English slug}.
+  //
+  // Decided on live data here rather than as a build-time list in
+  // next.config.ts: that list (getCrossLocaleArticleRedirects) is built from a
+  // frozen snapshot and can't know about any article written after it, which
+  // is exactly how those 80 slipped through. The static list still runs first
+  // for the slugs it does know, at the edge and without invoking this route;
+  // this catches everything it misses. No loop is possible: the redirect only
+  // fires after confirming the target exists.
+  if (!data) {
+    const otherLocale = typedLocale === "it" ? "en" : "it";
+    if (await getArticleExistsInLocale(otherLocale, slug)) {
+      permanentRedirect(articlePath(otherLocale, slug));
+    }
+    notFound();
+  }
 
   const siteUrl = getSiteUrl();
   const path = articlePath(typedLocale, slug);

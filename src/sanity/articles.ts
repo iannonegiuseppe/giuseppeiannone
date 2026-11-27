@@ -1,6 +1,7 @@
 import { sanityFetch, sanityFetchPublished } from "./client";
 import {
   articleBySlugQuery,
+  articleSlugExistsQuery,
   articlesByAreaCountQuery,
   articlesByAreaQuery,
   articlesCountQuery,
@@ -102,6 +103,14 @@ export async function getArticlesByArea(
   );
 
   return { articles, page, totalPages, totalCount };
+}
+
+// True iff an article with this exact slug exists in `locale`. Used only by
+// the article route's cross-locale fallback (see its comment). Tagged
+// ["article"] like every other article read, so the revalidation webhook
+// invalidates it with the rest.
+export async function getArticleExistsInLocale(locale: string, slug: string): Promise<boolean> {
+  return sanityFetch<boolean>(articleSlugExistsQuery, { locale, slug }, ["article"]);
 }
 
 export function getArticleBySlug(locale: string, slug: string) {

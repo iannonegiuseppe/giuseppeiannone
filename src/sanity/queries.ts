@@ -641,6 +641,13 @@ export const articleSlugsQuery = defineQuery(`
   *[_type == "article" && language == $locale]{ "slug": slug.current }
 `);
 
+// Cross-locale fallback for the article route: does an article with this
+// slug exist in $locale? Existence only — the route needs a yes/no to decide
+// between a redirect and a 404, not the article's body.
+export const articleSlugExistsQuery = defineQuery(`
+  defined(*[_type == "article" && language == $locale && slug.current == $slug][0]._id)
+`);
+
 export const articleBySlugQuery = defineQuery(`
   *[_type == "article" && language == $locale && slug.current == $slug][0]{
     _id,
