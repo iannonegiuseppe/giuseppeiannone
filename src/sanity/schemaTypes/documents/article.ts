@@ -1,3 +1,8 @@
+// Type-only, emits nothing: brings in the plugin's augmentation of
+// SlugOptions, so `documentInternationalization` below type-checks in any
+// program that includes this file, not only in ones that also happen to
+// import sanity.config.ts.
+import type {} from "@sanity/document-internationalization";
 import { defineField, defineType } from "sanity";
 import { SlugLockedAfterPublish } from "../../components/SlugLockedAfterPublish";
 import { articleAreaCheck, articleAreaOtherCheck } from "../lib/articleAreaValidator";
@@ -20,7 +25,16 @@ export const article = defineType({
       name: "slug",
       title: "Slug",
       type: "slug",
-      options: { source: "title", maxLength: 96 },
+      // documentInternationalization.exclude: when an editor creates the
+      // English version from Studio's "Translations" menu, the plugin copies
+      // the whole Italian document into the new draft — slug included. That
+      // copy is how an English article lands on an Italian slug. Excluded,
+      // the draft starts with an empty slug (required, so it cannot be
+      // published without one) and the editor generates it from the
+      // translated title. Nothing needs the two slugs to match: translations
+      // are paired through translation.metadata, not by slug (see the
+      // article route's generateMetadata).
+      options: { source: "title", maxLength: 96, documentInternationalization: { exclude: true } },
       validation: (Rule) => Rule.required(),
       components: { input: SlugLockedAfterPublish },
     }),
