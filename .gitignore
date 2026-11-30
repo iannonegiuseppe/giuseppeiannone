@@ -81,3 +81,14 @@ public/**/*.webm
 # redaction/review — never committed, see contents/redacted/ for the
 # redacted exports this generates
 /contents/
+
+# video sources kept under docs/ for reference — same rule as public/
+docs/**/*.mov
+docs/**/*.mp4
+docs/**/*.webm
+
+# client deliverables and local scratch — never part of the app
+docs/owner-manual/
+docs/fixes/
+Claude outputs/
+.chkdraft.js
