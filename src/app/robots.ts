@@ -35,11 +35,17 @@ const DISALLOWED_PATHS = ["/studio$", "/studio/", "/api/"];
 // Crawlers blocked outright — one robots.txt group each, since user-agent
 // matching is per-token and each entry should read as its own decision.
 //
-// NOTHING IS BLOCKED RIGHT NOW. The list held one entry, meta-externalagent,
-// Meta's bulk sweeper, from the Vercel-usage pass until 27 Nov 2026, when the
-// owner asked for it back so the site can be picked up for Meta AI. Recorded
-// here rather than deleted, because the trade-off it was weighing is real and
-// will come back if usage does.
+// meta-externalagent (Meta's bulk sweeper for Meta AI and training) is
+// blocked. It was first blocked in the Vercel-usage pass, then unblocked on
+// 27 Nov 2026 at the owner's request so the site could be picked up for
+// Meta AI. That lasted four days: from 27 Nov, traffic from Meta's network
+// (AS32934) in the Vercel Firewall chart jumped from a flat 100-300 requests
+// per bucket to spikes of 1-3k, and on 1 Dec 2026 the team exceeded the
+// Hobby plan's Fluid Active CPU limit and every deployment was paused
+// (resolved 7 Dec by moving to Pro). Nothing else in bot access changed on
+// 27 Nov, and the pre-27-Nov baseline from the same network is the
+// link-preview agents below, so the spike is this agent. Re-blocked 7 Dec.
+// Do not unblock it again without a plan for the cost.
 //
 // WHAT IT COST WHEN IT WAS ALLOWED: it re-crawled the whole site repeatedly,
 // every page three times over, including the RSC payload variants (?_rsc=)
@@ -62,7 +68,7 @@ const DISALLOWED_PATHS = ["/studio$", "/studio/", "/api/"];
 // — so people paste these URLs into chats constantly. Blocking those agents
 // would strip the title and description out of every one of those shares and
 // leave a bare URL. That is worth more than the fetches it would save.
-const BLOCKED_BOTS: readonly string[] = [];
+const BLOCKED_BOTS: readonly string[] = ["meta-externalagent"];
 
 export default function robots(): MetadataRoute.Robots {
   // PRE-LAUNCH STATE — currently active, verified live: isProductionDeployment()
