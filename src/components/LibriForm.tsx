@@ -108,7 +108,7 @@ export function LibriForm({
   // not just visually.
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
-  const { getToken, refreshToken } = useFormToken();
+  const { getToken, refreshToken, primeToken } = useFormToken();
 
   const nomeRef = useRef<ContactFieldHandle>(null);
   const emailRef = useRef<ContactFieldHandle>(null);
@@ -231,7 +231,7 @@ export function LibriForm({
       {status === "success" ? (
         <p className={styles.successMessage}>{st.success}</p>
       ) : (
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <form className={styles.form} onSubmit={handleSubmit} onFocus={primeToken} noValidate>
         <div className={styles.fieldRow}>
           <ContactFormInput
             label={locale === "en" ? "Name" : "Nome"}

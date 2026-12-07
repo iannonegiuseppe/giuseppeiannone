@@ -200,7 +200,7 @@ export function ContactForm({ locale, replyLine }: { locale: Locale; replyLine: 
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [submittedNome, setSubmittedNome] = useState("");
   const [submittedChannel, setSubmittedChannel] = useState<ContactChannel | null>(null);
-  const { getToken, refreshToken } = useFormToken();
+  const { getToken, refreshToken, primeToken } = useFormToken();
 
   const nomeRef = useRef<ContactFieldHandle>(null);
   const telefonoRef = useRef<ContactFieldHandle>(null);
@@ -349,7 +349,7 @@ export function ContactForm({ locale, replyLine }: { locale: Locale; replyLine: 
     // ContactFormStatusPopup.tsx's own top comment), so there's no
     // wrapper element to anchor it against any more.
     <>
-      <form className={styles.contactForm} onSubmit={handleSubmit} noValidate>
+      <form className={styles.contactForm} onSubmit={handleSubmit} onFocus={primeToken} noValidate>
         {/* Row 1: Nome | Numero — equal width at sm+. */}
       <div className={styles.fieldRow}>
         <ContactFormInput
