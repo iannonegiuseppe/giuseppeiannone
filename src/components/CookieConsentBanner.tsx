@@ -221,7 +221,11 @@ export function CookieConsentBanner({ locale }: { locale: Locale }) {
               </button>
             </div>
 
-            <Link href={cookiePolicyPath(locale)} className={styles.policyLink}>
+            {/* prefetch={false}: this banner shows to every new visitor, so the
+                default viewport prefetch fetched /cookie-policy on nearly
+                every first visit (22k requests in the 30 days to 7 Dec
+                2026, second only to "/") for a page almost nobody opens. */}
+            <Link href={cookiePolicyPath(locale)} className={styles.policyLink} prefetch={false}>
               {t("link")}
             </Link>
           </div>
