@@ -49,8 +49,23 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_NORMALIZE_RE = /[\s\-.()]/g;
 const PHONE_RE = /^\+?\d{8,15}$/;
 
+// Spam pass (29 Dec 2026) — a name that is a link is the signature of
+// contact-form relay spam: the bot writes its URL into the name field and
+// a victim's address into the email field, and the confirmation email
+// ("Ciao {nome}, ...") then delivers that URL to the victim FROM this
+// domain. Live example: name "https://share.google/WEnlqhvPH2EjtCt9v".
+// Matches a scheme, "://", "www.", or a dotted host followed by a path
+// ("share.google/..."). A bare dotted word is deliberately NOT matched —
+// "J.Smith" or "Dr.Rossi" are names, not links.
+const NAME_LINK_RE = /https?:\/\/|:\/\/|www\.|[a-z0-9-]+\.[a-z]{2,}\//i;
+
+export function nameLooksLikeLink(value: string): boolean {
+  return NAME_LINK_RE.test(value);
+}
+
 export function validateNome(value: string): ContactFieldErrorCode | undefined {
   if (!value.trim()) return "required";
+  if (nameLooksLikeLink(value)) return "invalid";
   return undefined;
 }
 

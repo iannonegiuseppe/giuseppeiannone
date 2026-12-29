@@ -5,8 +5,10 @@
 // separate copy object duplicating this same information, which is exactly
 // what this merge removes.
 //
-// Some (field, code) pairs are currently unreachable — nome/channel/consent
-// only ever produce "required" (their validators never return "invalid") —
+// Some (field, code) pairs are currently unreachable — channel/consent
+// only ever produce "required" (their validators never return "invalid";
+// nome's "invalid" became reachable in the 29 Dec 2026 spam pass: a name
+// that looks like a link) —
 // kept fully populated anyway for type completeness and so a future
 // validator change can't silently look up a missing message.
 
@@ -25,7 +27,7 @@ const MESSAGES: Record<ContactLocale, MessageTable> = {
   it: {
     nome: {
       required: "Il nome è obbligatorio.",
-      invalid: "Il nome è obbligatorio.",
+      invalid: "Inserisci solo il tuo nome, senza link.",
     },
     email: {
       required: "L'indirizzo email non sembra completo.",
@@ -47,7 +49,7 @@ const MESSAGES: Record<ContactLocale, MessageTable> = {
   en: {
     nome: {
       required: "Name is required.",
-      invalid: "Name is required.",
+      invalid: "Please enter just your name, without links.",
     },
     email: {
       required: "That email address doesn't look complete.",

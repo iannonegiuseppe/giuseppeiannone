@@ -4,6 +4,7 @@ import { isRateLimited } from "@/lib/contact/rateLimit";
 import { verifyFormToken } from "@/lib/contact/formToken";
 import { detectSpamSignals, formatSpamSignalsLine } from "@/lib/contact/contentSignals";
 import {
+  nameLooksLikeLink,
   validateContactForm,
   type ContactChannel,
   type ContactFormValues,
@@ -134,6 +135,18 @@ export async function POST(req: NextRequest) {
   const pageTitle = typeof body.pageTitle === "string" ? body.pageTitle : undefined;
   const pagePath = typeof body.pagePath === "string" ? body.pagePath : undefined;
   const deviceType = getDeviceType(req);
+
+  // Spam pass (29 Dec 2026) — a link in the name field is relay spam
+  // (see validation.ts's NAME_LINK_RE comment): the bot's goal is the
+  // confirmation email, which would carry its URL to a stranger's inbox
+  // from this domain. A real visitor never gets here — the same check in
+  // validateNome shows them an error under the field before submit — so
+  // this answers like the honeypot: a plain success, nothing sent, one
+  // log line with the IP only.
+  if (nameLooksLikeLink(nome)) {
+    console.log(`[contact] Link in name field — request rejected silently. ip=${ip}`);
+    return NextResponse.json({ ok: true });
+  }
 
   const values: ContactFormValues = { nome, channel, email, telefono, messaggio, consent };
   const errors = validateContactForm(values);
