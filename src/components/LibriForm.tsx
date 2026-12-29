@@ -114,6 +114,7 @@ export function LibriForm({
   const emailRef = useRef<ContactFieldHandle>(null);
   const privacyCheckboxRef = useRef<HTMLInputElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
+  const trapBoxRef = useRef<HTMLInputElement>(null);
 
   const groupId = useId();
   const honeypotId = useId();
@@ -152,6 +153,7 @@ export function LibriForm({
     const nome = nomeRef.current?.getValue() ?? "";
     const email = emailRef.current?.getValue() ?? "";
     const honeypot = honeypotRef.current?.value ?? "";
+    const trapBox = trapBoxRef.current?.checked ?? false;
 
     const nextErrors: FieldErrors = {
       nome: validateNome(nome),
@@ -179,6 +181,7 @@ export function LibriForm({
           messaggio: "",
           consent: privacyConsent,
           companyWebsite: honeypot,
+          q9: trapBox,
           marketingConsent,
           source: "libri",
           formToken,
@@ -315,6 +318,16 @@ export function LibriForm({
         <div className={styles.honeypotWrap} aria-hidden="true">
           <label htmlFor={honeypotId}>{hp}</label>
           <input id={honeypotId} type="text" name="hp_x7k2" ref={honeypotRef} tabIndex={-1} autoComplete="off" />
+          {/* Second trap (spam pass, 29 Dec 2026): a hidden, unchecked
+              checkbox, same idea as moveandinvest's q9. The text field
+              above is skipped by bots that drive a real browser and leave
+              unfamiliar inputs alone; some of them tick every checkbox
+              they find. Browsers and password managers never tick an
+              unrelated box, so this needs no autofill workaround. Sent as
+              JSON key q9 (true when ticked); the API drops the request
+              silently. */}
+          <label htmlFor={`${honeypotId}-q9`}>{hp}</label>
+          <input id={`${honeypotId}-q9`} type="checkbox" name="q9" ref={trapBoxRef} tabIndex={-1} />
         </div>
 
         {status === "error" ? (

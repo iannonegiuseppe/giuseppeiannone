@@ -210,6 +210,7 @@ export function ContactForm({ locale, replyLine }: { locale: Locale; replyLine: 
   const firstChannelRadioRef = useRef<HTMLInputElement>(null);
   const consentRef = useRef<HTMLInputElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
+  const trapBoxRef = useRef<HTMLInputElement>(null);
   // Popup focus-return pass — HONESTY-RULE CATCH, found live: reading
   // document.activeElement inside the popup's own mount effect (the first
   // approach tried) captured <body>, not the submit button, on every real
@@ -262,6 +263,7 @@ export function ContactForm({ locale, replyLine }: { locale: Locale; replyLine: 
     const messaggio = messaggioRef.current?.getValue() ?? "";
     const consent = consentRef.current?.checked ?? false;
     const honeypot = honeypotRef.current?.value ?? "";
+    const trapBox = trapBoxRef.current?.checked ?? false;
 
     const values: ContactFormValues = { nome, channel, email, telefono, messaggio, consent };
     const validationErrors = validateContactForm(values);
@@ -287,6 +289,7 @@ export function ContactForm({ locale, replyLine }: { locale: Locale; replyLine: 
           messaggio: messaggio.trim(),
           consent,
           companyWebsite: honeypot,
+          q9: trapBox,
           formToken,
           locale,
           // Internal-notification context pass — document.title, not
@@ -545,6 +548,16 @@ export function ContactForm({ locale, replyLine }: { locale: Locale; replyLine: 
       <div className={styles.honeypotWrap} aria-hidden="true">
         <label htmlFor={honeypotId}>{t.honeypotLabel}</label>
         <input id={honeypotId} type="text" name="hp_x7k2" ref={honeypotRef} tabIndex={-1} autoComplete="off" />
+        {/* Second trap (spam pass, 29 Dec 2026): a hidden, unchecked
+            checkbox, same idea as moveandinvest's q9. The text field
+            above is skipped by bots that drive a real browser and leave
+            unfamiliar inputs alone; some of them tick every checkbox
+            they find. Browsers and password managers never tick an
+            unrelated box, so this needs no autofill workaround. Sent as
+            JSON key q9 (true when ticked); the API drops the request
+            silently. */}
+        <label htmlFor={`${honeypotId}-q9`}>{t.honeypotLabel}</label>
+        <input id={`${honeypotId}-q9`} type="checkbox" name="q9" ref={trapBoxRef} tabIndex={-1} />
       </div>
 
       {/* Submit + reply line: below lg, stacked (button then reply line,

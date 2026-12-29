@@ -27,6 +27,9 @@ interface ContactRequestBody {
   // every field it could find. Silently accept (200) so the bot has no
   // signal to react to, but never actually send.
   companyWebsite?: unknown;
+  // Second trap (spam pass, 29 Dec 2026): a hidden checkbox no visitor
+  // can reach. true means a bot ticked it. See ContactForm.tsx.
+  q9?: unknown;
   // Libri download pass — both optional and additive, see sender.ts's own
   // comment on ContactMessagePayload: omitting either preserves today's
   // contact-form behavior exactly.
@@ -97,6 +100,11 @@ export async function POST(req: NextRequest) {
     // honeypot would defeat rewriting its name to avoid exactly this
     // kind of accidental data capture.
     console.log(`[contact] Honeypot triggered — request rejected silently. ip=${ip}`);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.q9 === true) {
+    console.log(`[contact] Checkbox trap (q9) ticked — request rejected silently. ip=${ip}`);
     return NextResponse.json({ ok: true });
   }
 
