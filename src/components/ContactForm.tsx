@@ -12,6 +12,7 @@ import {
   validateContactForm,
   validateEmail,
   validateNome,
+  validateMessaggio,
   validateTelefono,
   type ContactChannel,
   type ContactFormErrors,
@@ -236,6 +237,8 @@ export function ContactForm({ locale, replyLine }: { locale: Locale; replyLine: 
       emailRef.current?.focus();
     } else if (fieldErrors.channel) {
       firstChannelRadioRef.current?.focus();
+    } else if (fieldErrors.messaggio) {
+      messaggioRef.current?.focus();
     } else if (fieldErrors.consent) {
       consentRef.current?.focus();
     }
@@ -440,7 +443,20 @@ export function ContactForm({ locale, replyLine }: { locale: Locale; replyLine: 
       />
 
       {/* Row 3: message, full width. */}
-      <ContactFormTextarea label={t.fieldLabels.messaggio} name="messaggio" ref={messaggioRef} />
+      <ContactFormTextarea
+        label={t.fieldLabels.messaggio}
+        name="messaggio"
+        ref={messaggioRef}
+        error={errors.messaggio ? contactErrorMessage(locale, "messaggio", errors.messaggio) : undefined}
+        onBlurValue={(value) => {
+          setErrors((prev) => ({ ...prev, messaggio: validateMessaggio(value) }));
+        }}
+        onChangeValue={(value) => {
+          if (errors.messaggio && !validateMessaggio(value)) {
+            setErrors((prev) => ({ ...prev, messaggio: undefined }));
+          }
+        }}
+      />
 
       <fieldset
         className={styles.pillFieldset}

@@ -3,7 +3,11 @@
 // one extra line to the INTERNAL notification email only — never the
 // visitor-facing confirmation, never surfaced in the form UI.
 
-const LINK_RE = /https?:\/\/|www\.[a-z0-9-]+\.[a-z]{2,}/i;
+import { MESSAGE_LINK_RE as LINK_RE } from "./validation";
+
+// hasLink below can no longer fire on a submitted message: since the spam
+// pass (29 Dec 2026) validation.ts rejects a message with a link before
+// this runs. Kept so the flag line stays complete if that rule is relaxed.
 
 // IT/EN visitors write in Latin script — these ranges cover the scripts
 // most commonly seen in unsolicited-message spam (Cyrillic, Arabic,

@@ -35,6 +35,7 @@ export interface ContactFormErrors {
   channel?: ContactFieldErrorCode;
   email?: ContactFieldErrorCode;
   telefono?: ContactFieldErrorCode;
+  messaggio?: ContactFieldErrorCode;
   consent?: ContactFieldErrorCode;
 }
 
@@ -105,8 +106,20 @@ export function validateConsent(value: boolean): ContactFieldErrorCode | undefin
   return undefined;
 }
 
-// messaggio is optional — no validator needed, included in ContactFormValues
-// only so the payload shape is complete.
+// messaggio is optional, but may not carry a link (spam pass, 29 Dec 2026).
+// Until then a link only added a "Possible spam signals" line to the
+// internal email and the message went out anyway — dozens a day reached
+// Giuseppe that way. Rejected VISIBLY, never silently: a real visitor sees
+// the error under the field and can remove the link, because a silently
+// dropped enquiry is a lost patient who thinks they were ignored. A first
+// message to a therapist essentially never needs a link. The same pattern
+// powers contentSignals.ts's hasLink flag — one definition of "a link".
+export const MESSAGE_LINK_RE = /https?:\/\/|www\.[a-z0-9-]+\.[a-z]{2,}/i;
+
+export function validateMessaggio(value: string): ContactFieldErrorCode | undefined {
+  if (MESSAGE_LINK_RE.test(value)) return "invalid";
+  return undefined;
+}
 
 export function validateContactForm(values: ContactFormValues): ContactFormErrors {
   const errors: ContactFormErrors = {};
@@ -122,6 +135,9 @@ export function validateContactForm(values: ContactFormValues): ContactFormError
 
   const telefonoError = validateTelefono(values.channel, values.telefono);
   if (telefonoError) errors.telefono = telefonoError;
+
+  const messaggioError = validateMessaggio(values.messaggio);
+  if (messaggioError) errors.messaggio = messaggioError;
 
   const consentError = validateConsent(values.consent);
   if (consentError) errors.consent = consentError;
